@@ -88,8 +88,8 @@ def create_project_from_file(
     project_id: str | None = None,
 ) -> dict[str, Any]:
     """Validate media (R1), copy read-only original to D1 (R11), and create QUEUED project row."""
-    if target_lang not in ("hi", "fr", "de", "es"):
-        raise ValueError(f"Unsupported target language '{target_lang}'. Allowed: hi, fr, de, es")
+    if target_lang not in ("hi", "fr", "de", "es", "kn"):
+        raise ValueError(f"Unsupported target language '{target_lang}'. Allowed: hi, fr, de, es, kn")
 
     root = get_storage_root(storage_root)
     pid = project_id or uuid.uuid4().hex[:12]
@@ -257,7 +257,10 @@ def run_pipeline_job(
             eval_asr = reg.get_eval_asr()
 
             def _tts_call(text: str, lang: str, prompt_wav: str, out_wav: str, seed: int):
-                rate = 1.0 if (seed % 2 == 0) else 0.94
+                from ai.tts.mms_tts import default_speaking_rate
+
+                base_rate = default_speaking_rate(lang)
+                rate = base_rate if (seed % 2 == 0) else base_rate * 0.94
                 if hasattr(tts_model, "synthesize"):
                     try:
                         return tts_model.synthesize(text, lang, prompt_wav, out_wav, seed=seed, speaking_rate=rate)

@@ -27,7 +27,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     run_p = sub.add_parser("run", help="Ingest, process, repair, and export an audio/video file")
     run_p.add_argument("file", type=Path, help="Path to input media file (WAV, MP3, FLAC, M4A)")
-    run_p.add_argument("--tgt", required=True, choices=["hi", "fr", "de", "es"], help="Target language code")
+    run_p.add_argument("--tgt", required=True, choices=["hi", "fr", "de", "es", "kn"], help="Target language code")
     run_p.add_argument(
         "--tts",
         default="mms_tts",

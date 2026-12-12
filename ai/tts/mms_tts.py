@@ -1,6 +1,6 @@
 """Meta MMS-TTS (VITS architecture) wrapper (`facebook/mms-tts-*`).
 
-Provides fast, local multilingual synthesis (`hi`, `fr`, `de`, `es`, `en`) behind the same
+Provides fast, local multilingual synthesis (`hi`, `fr`, `de`, `es`, `kn`, `en`) behind the same
 ComponentResult contract as ChatterboxTTS. Seeded stochastic sampling (`torch.manual_seed`)
 ensures REGENERATE_TTS produces distinct acoustic realizations across attempts.
 Weights licence: CC-BY-NC-4.0 (research / academic review use).
@@ -14,14 +14,24 @@ import numpy as np
 import soundfile as sf
 
 from ai.base import ComponentResult
+from ai.tts.kn_numbers import verbalize_kannada_numbers
 
 MMS_TTS_REPOS = {
     "hi": "facebook/mms-tts-hin",
     "fr": "facebook/mms-tts-fra",
     "de": "facebook/mms-tts-deu",
     "es": "facebook/mms-tts-spa",
+    "kn": "facebook/mms-tts-kan",
     "en": "facebook/mms-tts-eng",
 }
+
+DEFAULT_SPEAKING_RATE = {
+    "kn": 1.25,
+}
+
+
+def default_speaking_rate(language: str) -> float:
+    return DEFAULT_SPEAKING_RATE.get(language, 1.0)
 
 
 class MMSTTS:
@@ -54,16 +64,19 @@ class MMSTTS:
         prompt_wav: str | None = None,
         out_wav: str = "out.wav",
         seed: int = 0,
-        speaking_rate: float = 1.0,
+        speaking_rate: float | None = None,
         noise_scale: float = 0.667,
     ) -> ComponentResult:
         repo, tok, mdl = self._get_lang_model(language)
         clean_text = (text or "").strip()
         if not clean_text:
             raise ValueError("Cannot synthesize empty text")
+        if language == "kn":
+            clean_text = verbalize_kannada_numbers(clean_text)
 
+        rate = default_speaking_rate(language) if speaking_rate is None else float(speaking_rate)
         self.torch.manual_seed(int(seed))
-        mdl.speaking_rate = float(speaking_rate)
+        mdl.speaking_rate = rate
         mdl.noise_scale = float(noise_scale)
         mdl.noise_scale_duration = 0.8
 

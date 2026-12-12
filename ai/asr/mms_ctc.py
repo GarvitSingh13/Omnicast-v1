@@ -10,7 +10,7 @@ import numpy as np
 
 from ai.base import ComponentResult
 
-ISO3 = {"en": "eng", "hi": "hin", "fr": "fra", "de": "deu", "es": "spa"}
+ISO3 = {"en": "eng", "hi": "hin", "fr": "fra", "de": "deu", "es": "spa", "kn": "kan"}
 MODEL_ID = "facebook/mms-1b-all"
 
 

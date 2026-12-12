@@ -45,12 +45,12 @@ async def api_create_project(
     tts_provider: str = Form("mms_tts"),
     name: str | None = Form(None),
 ) -> JSONResponse:
-    if target_lang not in ("hi", "fr", "de", "es"):
+    if target_lang not in ("hi", "fr", "de", "es", "kn"):
         return JSONResponse(
             status_code=400,
             content={
                 "error_code": "INVALID_TARGET_LANG",
-                "message": f"Unsupported target_lang '{target_lang}'. Must be one of: hi, fr, de, es.",
+                "message": f"Unsupported target_lang '{target_lang}'. Must be one of: hi, fr, de, es, kn.",
             },
         )
     if tts_provider not in ("mms_tts", "chatterbox"):

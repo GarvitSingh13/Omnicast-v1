@@ -5,7 +5,7 @@ import time
 
 from ai.base import ComponentResult
 
-FLORES = {"en": "eng_Latn", "hi": "hin_Deva", "fr": "fra_Latn", "de": "deu_Latn", "es": "spa_Latn"}
+FLORES = {"en": "eng_Latn", "hi": "hin_Deva", "fr": "fra_Latn", "de": "deu_Latn", "es": "spa_Latn", "kn": "kan_Knda"}
 
 
 class NLLB:

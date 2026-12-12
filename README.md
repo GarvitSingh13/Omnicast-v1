@@ -1,6 +1,6 @@
 # OMNICAST
 
-A local AI studio that dubs long English audio into **Hindi** or **French**, checks every segment, and repairs only the bad ones. Runs on macOS and Windows.
+A local AI studio that dubs long English audio into **Hindi**, **French**, or **Kannada**, checks every segment, and repairs only the bad ones. Runs on macOS and Windows.
 
 - **Module-1 (dubbing pipeline):** upload check → speech-to-text (Whisper: MLX on Apple Silicon, faster-whisper on Windows/Linux) → translation (NLLB-200 600M) → text-to-speech (MMS-TTS) → rebuilt audio + subtitles (WAV + SRT)
 - **Module-2 (quality and repair):** per-segment checks D1–D4 (round-trip CER with a separate MMS-CTC model, duration ratio, clipping/silence, empty translation) → rule-based repair (re-generate speech / re-translate / human review, max 2 attempts) → a repair is kept only if it is better, otherwise rolled back
@@ -47,11 +47,11 @@ uv run python cli.py run samples\short_ocean_4s.wav --tgt hi          # first ru
 $env:HF_HUB_OFFLINE=1; uv run uvicorn app.main:app --port 8000
 ```
 
-Open http://localhost:8000, upload a WAV/MP3/FLAC/M4A file (max 200 MB, 60 min), choose Hindi or French and **MMS-TTS**, then click **Validate & Start Pipeline Job**.
+Open http://localhost:8000, upload a WAV/MP3/FLAC/M4A file (max 200 MB, 60 min), choose Hindi, French, or Kannada and **MMS-TTS**, then click **Validate & Start Pipeline Job**.
 
 **Command line** (`\` instead of `/` in paths on Windows):
 ```bash
-uv run python cli.py run path/to/audio.wav --tgt hi        # or --tgt fr
+uv run python cli.py run path/to/audio.wav --tgt hi        # or --tgt fr, --tgt kn
 uv run python cli.py show <project_id>
 uv run python cli.py regenerate <project_id> 0 --text "new translation"
 ```
@@ -64,6 +64,12 @@ Results are saved in `storage/` (created automatically, not tracked by git). `HF
 - `config/quality.yaml`: detector thresholds and the maximum number of repair attempts
 
 The optional Chatterbox TTS (`--tts chatterbox`) needs its own Python environment at `.tools/envs/chatterbox`, which is not included here. The default MMS-TTS needs no extra setup.
+
+## Known limitations (Kannada)
+
+- **Translation (`NLLB-200`, `num_beams=4`):** Crowded digit phrases can still be mistranslated by NLLB (for example, `"70 runs ... 11-4s"` in `samples/demo_set/valid/03_numbers_9s.wav` translates `"70"` as `"11"`). Edit the segment text in the review UI and regenerate when needed.
+- **Number verbalization (`MMS-TTS`):** Digits are kept as written in translations and SRT subtitles, and converted to Kannada words only for speech synthesis and round-trip CER scoring. Supported formats are non-negative integers `0`–`999,999,999`, decimals with `.` (spoken with `ದಶಾಂಶ`), and digit-hyphen-digit pairs (spoken as separate numbers without guessing range or subtraction). Negative numbers, comma-grouped numbers (`1,000`), fractions (`1/2`), ordinals (`1st`), version strings (`1.2.3`), and numbers `>= 1,000,000,000` are left unchanged.
+- **Speaking rate:** Kannada (`kn`) defaults to `speaking_rate=1.25` in `MMS-TTS` to keep dubbed durations closer to English without changing `config/quality.yaml` thresholds or Hindi/French behavior.
 
 ## Demo
 

@@ -14,6 +14,7 @@ import numpy as np
 import soundfile as sf
 import yaml
 
+from ai.tts.kn_numbers import verbalize_kannada_numbers
 from orchestration.quality.text_metrics import cer
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -163,7 +164,8 @@ def evaluate_segment(
         y_16k = librosa.resample(x, orig_sr=sr, target_sr=16000) if sr != 16000 else x
         asr_res = eval_asr.transcribe(y_16k, target_lang)
         eval_transcript = asr_res.output
-        rt_cer = cer(tgt_text, eval_transcript)
+        ref_text = verbalize_kannada_numbers(tgt_text) if target_lang == "kn" else tgt_text
+        rt_cer = cer(ref_text, eval_transcript)
         if rt_cer is not None and rt_cer > cer_max:
             flags.append("content")
 

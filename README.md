@@ -6,6 +6,10 @@ A local AI studio that dubs long English audio into **Hindi**, **French**, or **
 - **Module-2 (quality and repair):** per-segment checks D1–D4 (round-trip CER with a separate MMS-CTC model, duration ratio, clipping/silence, empty translation) → rule-based repair (re-generate speech / re-translate / human review, max 2 attempts) → a repair is kept only if it is better, otherwise rolled back
 - **Interfaces:** web review page (FastAPI) and a command-line tool
 
+## Credits and my additions
+Forked from Kartik Raghuvanshi's Omnicast, a college team project.
+My addition (built with AI coding-agent help): Kannada dubbing, Kannada number-to-speech conversion, and tests.
+
 ## Requirements
 
 Works on **macOS (Apple Silicon)** and **Windows 10/11 (64-bit)**. Linux works too.
